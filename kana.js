@@ -38,10 +38,14 @@ function mode(expected){
 const lectures=t=>window.LECTURES&&Object.hasOwn(window.LECTURES,t)?window.LECTURES[t].split(' '):null;
 const hira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const convert=(s,m,end)=>m==='kata'?toKata(toKana(s,end)):m==='hira'?toKana(s,end):s;
+// réponses en français : on tolère les accords (s, x, e, quel/quelle) et les traits d'union
+const souple=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[-’']/g,' ').split(/[\s.,;!?…]+/)
+  .map(w=>w.length>2?w.replace(/[sx]$/,'').replace(/e$/,'').replace(/ll$/,'l'):w).join('');
 function same(a,b,nc){
   const n=s=>{s=s.normalize('NFC');if(nc)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/gi,'oe');
     return s.toLowerCase().replace(/[’']/g,"'").replace(/[\s。、！？.!?…・]/g,'')};
   const l=lectures(plain(b));
+  if(nc&&souple(a)&&souple(a)===souple(plain(b)))return true;
   return n(a)===n(plain(b))||!!l&&l.includes(hira(n(a)));
 }
 window.Saisie={toKana,mode,convert,same,plain};
