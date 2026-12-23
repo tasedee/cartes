@@ -31,14 +31,18 @@ const toKata=s=>s.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt
 const plain=h=>{const d=new DOMParser().parseFromString(h.replace(/<br\s*\/?>/gi,' '),'text/html');return d.body.textContent.trim()};
 function mode(expected){
   const t=plain(expected);
+  if(lectures(t))return 'hira';
   if(/^[\u3040-\u30ff\s。、！？・〜～.!?…]+$/.test(t))return /[\u30a1-\u30fa]/.test(t)&&!/[\u3041-\u3096]/.test(t)?'kata':'hira';
   return '';
 }
+const lectures=t=>window.LECTURES&&Object.hasOwn(window.LECTURES,t)?window.LECTURES[t].split(' '):null;
+const hira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const convert=(s,m,end)=>m==='kata'?toKata(toKana(s,end)):m==='hira'?toKana(s,end):s;
 function same(a,b,nc){
   const n=s=>{s=s.normalize('NFC');if(nc)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/gi,'oe');
     return s.toLowerCase().replace(/[’']/g,"'").replace(/[\s。、！？.!?…・]/g,'')};
-  return n(a)===n(plain(b));
+  const l=lectures(plain(b));
+  return n(a)===n(plain(b))||!!l&&l.includes(hira(n(a)));
 }
 window.Saisie={toKana,mode,convert,same,plain};
 })();
